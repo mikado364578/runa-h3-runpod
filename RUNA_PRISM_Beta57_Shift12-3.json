@@ -1,8 +1,8 @@
 {
   "id": "e3f2b845-8f2c-4b5a-9caf-eac1029d3e7e",
   "revision": 0,
-  "last_node_id": 147,
-  "last_link_id": 293,
+  "last_node_id": 148,
+  "last_link_id": 294,
   "nodes": [
     {
       "id": 92,
@@ -1165,8 +1165,7 @@
           "name": "MODEL",
           "type": "MODEL",
           "links": [
-            252,
-            293
+            294
           ]
         }
       ],
@@ -1183,6 +1182,82 @@
         "shift_audio": 3
       },
       "title": "H3 Shift Video 12 / Audio 3"
+    },
+    {
+      "id": 148,
+      "type": "Power Lora Loader (rgthree)",
+      "pos": [
+        -750,
+        5110
+      ],
+      "size": [
+        650,
+        210
+      ],
+      "flags": {
+        "collapsed": false
+      },
+      "order": 18,
+      "mode": 0,
+      "inputs": [
+        {
+          "dir": 3,
+          "name": "model",
+          "type": "MODEL",
+          "link": 294
+        },
+        {
+          "dir": 3,
+          "name": "clip",
+          "type": "CLIP",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "dir": 4,
+          "name": "MODEL",
+          "shape": 3,
+          "type": "MODEL",
+          "links": [
+            252,
+            293
+          ]
+        },
+        {
+          "dir": 4,
+          "name": "CLIP",
+          "shape": 3,
+          "type": "CLIP",
+          "links": null
+        }
+      ],
+      "title": "LoRA Stack — optional",
+      "properties": {
+        "cnr_id": "rgthree-comfy",
+        "ver": "6b76ee6f2c5a007710b5a16f97c94330d6ecc871",
+        "Show Strengths": "Single Strength",
+        "Match": "",
+        "aux_id": "rgthree/rgthree-comfy"
+      },
+      "widgets_values": [
+        {},
+        {
+          "type": "PowerLoraLoaderHeaderWidget"
+        },
+        {},
+        ""
+      ],
+      "widgets_values_named": {
+        "divider": {},
+        "PowerLoraLoaderHeaderWidget": {
+          "type": "PowerLoraLoaderHeaderWidget"
+        },
+        "divider#2": {},
+        "➕ Add Lora": ""
+      },
+      "color": "#223",
+      "bgcolor": "#335"
     }
   ],
   "links": [
@@ -1204,7 +1279,7 @@
     ],
     [
       252,
-      147,
+      148,
       0,
       124,
       0,
@@ -1388,9 +1463,17 @@
     ],
     [
       293,
-      147,
+      148,
       0,
       126,
+      0,
+      "MODEL"
+    ],
+    [
+      294,
+      147,
+      0,
+      148,
       0,
       "MODEL"
     ]
@@ -1458,12 +1541,12 @@
     },
     {
       "id": 3,
-      "title": "H3 Sigma Shift",
+      "title": "H3 Sigma Shift / LoRA Stack",
       "bounding": [
         -790,
         4840,
         730,
-        250
+        490
       ],
       "color": "#3f789e",
       "flags": {}
