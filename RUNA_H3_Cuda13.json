@@ -2,7 +2,7 @@
   "id": "3c8789a4-f2e8-419a-96a5-773bd84d8a63",
   "revision": 1,
   "last_node_id": 2515,
-  "last_link_id": 1502,
+  "last_link_id": 1506,
   "nodes": [
     {
       "id": 5,
@@ -1250,7 +1250,8 @@
           "type": "LATENT",
           "links": [
             1365,
-            1487
+            1487,
+            1503
           ]
         },
         {
@@ -1523,7 +1524,8 @@
           "type": "LATENT",
           "links": [
             1366,
-            1488
+            1488,
+            1504
           ]
         },
         {
@@ -1796,7 +1798,8 @@
           "type": "LATENT",
           "links": [
             1367,
-            1489
+            1489,
+            1505
           ]
         },
         {
@@ -2026,7 +2029,8 @@
           "type": "LATENT",
           "links": [
             1368,
-            1490
+            1490,
+            1506
           ]
         },
         {
@@ -12142,10 +12146,10 @@
         }
       },
       "widgets_values": [
-        "CLEAN WORKFLOW — 20 CLIPS\nOnly Clip 1 is enabled at startup. Clips 2–20 and standalone previews are bypassed.\nThe length inputs of all 20 R2V nodes use the shared H3-compatible frame calculator, including Clips 6 and 14.\nGlobal target: 8 seconds per clip, 24 fps, 1 MP, portrait 9:16.\nExisting 39-frame context and final assembly settings are preserved. Check continuity/audio alignment on a short run before enabling the entire sequence."
+        "CLEAN WORKFLOW — 20 CLIPS\nOnly Clip 1 is enabled at startup. Clips 2–20 and standalone previews are bypassed.\nThe length inputs of all 20 R2V nodes use the shared H3-compatible frame calculator, including Clips 6 and 14.\nGlobal target: 8 seconds per clip, 24 fps, 1 MP, portrait 9:16.\nExisting 39-frame context and final assembly settings are preserved. Check continuity/audio alignment on a short run before enabling the entire sequence.\nFinal assembly: clips 1–10 physically wired. Active clips defaults to 1; enable corresponding groups and adjust active_clips before rendering."
       ],
       "widgets_values_named": {
-        "text": "TRUE INDEPENDENT-CUT VERSION\\n\\nNo clip inherits a previous latent. Video context and assembly trim are both zero. Clips 1-13 use the full 345-frame H3 length; the final active Clip 14 uses 311 H3-valid frames to match the remaining song duration. Only about 0.03 seconds extends beyond the master song. The untouched original song remains the final audio track."
+        "text": "CLEAN WORKFLOW — 20 CLIPS\nOnly Clip 1 is enabled at startup. Clips 2–20 and standalone previews are bypassed.\nThe length inputs of all 20 R2V nodes use the shared H3-compatible frame calculator, including Clips 6 and 14.\nGlobal target: 8 seconds per clip, 24 fps, 1 MP, portrait 9:16.\nExisting 39-frame context and final assembly settings are preserved. Check continuity/audio alignment on a short run before enabling the entire sequence.\nFinal assembly: clips 1–10 physically wired. Active clips defaults to 1; enable corresponding groups and adjust active_clips before rendering."
       },
       "color": "#432",
       "bgcolor": "#653"
@@ -12314,11 +12318,11 @@
         }
       },
       "widgets_values": [
-        2,
+        1,
         "fixed"
       ],
       "widgets_values_named": {
-        "value": 2,
+        "value": 1,
         "control_after_generate": "fixed"
       }
     },
@@ -12429,7 +12433,7 @@
       ],
       "size": [
         490.98334350585935,
-        1405.678490447998
+        534
       ],
       "flags": {},
       "order": 139,
@@ -12497,25 +12501,25 @@
           "name": "clip_7",
           "shape": 7,
           "type": "LATENT",
-          "link": null
+          "link": 1503
         },
         {
           "name": "clip_8",
           "shape": 7,
           "type": "LATENT",
-          "link": null
+          "link": 1504
         },
         {
           "name": "clip_9",
           "shape": 7,
           "type": "LATENT",
-          "link": null
+          "link": 1505
         },
         {
           "name": "clip_10",
           "shape": 7,
           "type": "LATENT",
-          "link": null
+          "link": 1506
         }
       ],
       "outputs": [
@@ -12544,7 +12548,7 @@
         }
       },
       "widgets_values": [
-        1,
+        10,
         39,
         0,
         "video/H3_LipSync_MusicVideo_IndependentCuts",
@@ -19569,6 +19573,38 @@
       1600,
       11,
       "INT"
+    ],
+    [
+      1503,
+      714,
+      0,
+      2500,
+      10,
+      "LATENT"
+    ],
+    [
+      1504,
+      1014,
+      0,
+      2500,
+      11,
+      "LATENT"
+    ],
+    [
+      1505,
+      1114,
+      0,
+      2500,
+      12,
+      "LATENT"
+    ],
+    [
+      1506,
+      1214,
+      0,
+      2500,
+      13,
+      "LATENT"
     ]
   ],
   "groups": [
