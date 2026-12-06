@@ -9,6 +9,7 @@ import time
 
 ROOT = Path("/workspace/runpod-slim/ComfyUI/models")
 JOBS = [
+    ("PRISM diffusion INT8", "OliviaRossi/Minimax-h3_Singularity-x-10Eros-Max_PRISM", "PRISM_DMAD_PDMD_int8.safetensors", ROOT / "diffusion_models"),
     ("H3 diffusion", "Comfy-Org/MiniMax-H3", "diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors", ROOT),
     ("Official H3 REF2VA diffusion", "Comfy-Org/MiniMax-H3", "diffusion_models/minimax_h3_ref2va_pruned_int8_convrot.safetensors", ROOT),
     ("H3 video VAE", "Comfy-Org/MiniMax-H3", "vae/minimax_h3_video_vae_fp16.safetensors", ROOT),
