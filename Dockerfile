@@ -20,6 +20,7 @@ RUN set -eux; \
     clone_pin H3-Optimizations https://github.com/Zironic/H3-Optimizations.git c6bc3cfc58c18c3a6220aeea09116e1eebd91669; \
     clone_pin comfyui-workflow-encrypt https://github.com/jtydhr88/ComfyUI-Workflow-Encrypt.git 5ec45fdac73d8bd6d732af76bbe81c94413b3e36; \
     clone_pin ComfyUI-VideoHelperSuite https://github.com/Kosinkadink/ComfyUI-VideoHelperSuite.git 4d907bee61e92c2e65af3bd6383a4e4d356126d1; \
+    if [ ! -d "$base/rgthree-comfy" ]; then clone_pin rgthree-comfy https://github.com/rgthree/rgthree-comfy.git 6b76ee6f2c5a007710b5a16f97c94330d6ecc871; fi; \
     git clone -q https://github.com/nicolab28/ComfyUI-ClipProj.git "$base/comfyui-clipproj"; \
     python3 -m pip install --no-cache-dir cryptography opencv-python imageio-ffmpeg
 
