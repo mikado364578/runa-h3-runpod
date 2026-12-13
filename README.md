@@ -8,6 +8,7 @@ It retains the four existing H3 workflows without changing their JSON.
 - Base: `runpod/comfyui:4.1.0-comfyuiv0.46.0-cuda13.2`
 - ComfyUI 0.46.0; PyTorch CUDA 13.2 (base advertises 2.13.0).
 - Civicomfy 2.0.1 pinned to `3888cff0a14727c15c31fe545a68e378a1a5b11c`; installs upstream requirements.
+- H3-Optimizations 0.4.0 pinned to `c86419305a4563b54aa988722ef7c0dcb465a385`; fixes the FinalLayer signature/sigma-grid compatibility issue. Per-head sparse budgets are enabled by default upstream.
 - Other custom nodes retain their previous versions; ClipProj remains unpinned as in the previous image.
 - No Qwen Image 2.1 workflow or models added.
 
@@ -15,12 +16,12 @@ It retains the four existing H3 workflows without changing their JSON.
 
 After a successful GitHub Actions build, use:
 
-`ghcr.io/mikado364578/runa-h3-runpod:cuda132-test-v1`
+`ghcr.io/mikado364578/runa-h3-runpod:cuda132-test-v2`
 
 Leave container start command blank. HTTP ports 8188, 8080, 8888; TCP 22.
 Use a fresh workspace for initial validation; existing volumes may retain old ComfyUI or nodes.
 Do not delete an existing volume without saving outputs and models.
-Allow at least 150 GB for the all-model profile, preferably 200 GB or more; actual usage must be checked. The previous H3 workflows were tested on large-VRAM GPUs; CUDA 13.2 compatibility and VRAM requirements remain to be tested.
+Allow at least 150 GB for the all-model profile, preferably 200 GB or more; actual usage must be checked. The previous H3 workflows were tested on large-VRAM GPUs; A first music-video generation succeeded on RTX PRO 6000 Blackwell after manually updating H3-Optimizations to 0.4.0 on the CUDA 13.2 test pod. Fresh v2 image deployment and other workflows remain to be validated.
 
 ## Security
 

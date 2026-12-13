@@ -15,7 +15,7 @@ RUN set -eux; \
     mkdir -p "$base"; \
     clone_pin() { name="$1"; repo="$2"; commit="$3"; git clone -q "$repo" "$base/$name"; git -C "$base/$name" checkout -q --detach "$commit"; }; \
     clone_pin ComfyUI-H3-Motion-Context-MultiRef https://github.com/seitanism/ComfyUI-H3-Motion-Context-MultiRef.git 361624fb406b63eb6694442eac6c895fc1533a70; \
-    clone_pin H3-Optimizations https://github.com/Zironic/H3-Optimizations.git c6bc3cfc58c18c3a6220aeea09116e1eebd91669; \
+    clone_pin H3-Optimizations https://github.com/Zironic/H3-Optimizations.git c86419305a4563b54aa988722ef7c0dcb465a385; \
     clone_pin comfyui-workflow-encrypt https://github.com/jtydhr88/ComfyUI-Workflow-Encrypt.git 5ec45fdac73d8bd6d732af76bbe81c94413b3e36; \
     clone_pin ComfyUI-VideoHelperSuite https://github.com/Kosinkadink/ComfyUI-VideoHelperSuite.git 4d907bee61e92c2e65af3bd6383a4e4d356126d1; \
     if [ ! -d "$base/rgthree-comfy" ]; then clone_pin rgthree-comfy https://github.com/rgthree/rgthree-comfy.git 6b76ee6f2c5a007710b5a16f97c94330d6ecc871; fi; \
