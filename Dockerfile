@@ -24,6 +24,21 @@ RUN set -eux; \
     git clone -q https://github.com/nicolab28/ComfyUI-ClipProj.git "$base/comfyui-clipproj"; \
     python3 -m pip install --no-cache-dir cryptography opencv-python imageio-ffmpeg -r "$base/Civicomfy/requirements.txt"
 
+# Reproduce the VRGDG additions tested on the CUDA 13.2 pod.
+COPY requirements-vrgdg-cu132.txt /opt/runa-h3/requirements-vrgdg-cu132.txt
+RUN set -eux; \
+    base=/opt/comfyui-baked/custom_nodes; \
+    clone_pin() { name="$1"; repo="$2"; commit="$3"; git clone -q "$repo" "$base/$name"; git -C "$base/$name" checkout -q --detach "$commit"; }; \
+    clone_pin comfyui-vrgamedevgirl https://github.com/vrgamegirl19/comfyui-vrgamedevgirl.git a5eeaff29b8b1d838ad4595341eb45fd80f2d0e2; \
+    clone_pin VRGDG_CustomNodePack https://github.com/vrgamegirl19/VRGDG_CustomNodePack.git b00d2f64268a9aba6ec39d1fc4efce302df3b3c8; \
+    clone_pin Comfyui-MMH3-UltimateUpscale https://github.com/bbaudio-2025/Comfyui-MMH3-UltimateUpscale.git c10e114aedd74cde458adcca43ed53dd47f7bd69; \
+    clone_pin comfyui-minimax-h3-audio-T8 https://github.com/T8mars/comfyui-minimax-h3-audio-T8.git 523e1af41530d83bc5e38825d43b8d48430669d3; \
+    python3 -m pip list --format=freeze > /tmp/runa-vrgdg-base-constraints.txt; \
+    CMAKE_BUILD_PARALLEL_LEVEL=2 python3 -m pip install --no-cache-dir --extra-index-url https://download.pytorch.org/whl/cu132 -c /tmp/runa-vrgdg-base-constraints.txt -r /opt/runa-h3/requirements-vrgdg-cu132.txt; \
+    python3 -m pip check; \
+    python3 -c "import torch; assert torch.__version__ == '2.13.0+cu132' and torch.version.cuda == '13.2'"; \
+    rm /tmp/runa-vrgdg-base-constraints.txt
+
 # Install all four CUDA 13 workflows for side-by-side testing.
 # Existing workflows from the base image are removed from the baked installation.
 RUN mkdir -p /opt/comfyui-baked/user/default/workflows \

@@ -11,17 +11,18 @@ It retains the four existing H3 workflows without changing their JSON.
 - H3-Optimizations 0.4.0 pinned to `c86419305a4563b54aa988722ef7c0dcb465a385`; fixes the FinalLayer signature/sigma-grid compatibility issue. Per-head sparse budgets are enabled by default upstream.
 - Other custom nodes retain their previous versions; ClipProj remains unpinned as in the previous image.
 - No Qwen Image 2.1 workflow or models added.
+- V3 adds VRGDG Video Builder (`a5eeaff`), VRGDG Custom Node Pack (`b00d2f6`), MMH3 Ultimate Upscale (`c10e114`) and MiniMax H3 Audio T8 (`523e1af`). Full commits are pinned in Dockerfile. The 30 added Python packages are pinned to the test pod versions; existing packages are constrained during installation. Optional VoxCPM is not installed.
 
 ## RunPod deployment
 
 After a successful GitHub Actions build, use:
 
-`ghcr.io/mikado364578/runa-h3-runpod:cuda132-test-v2`
+`ghcr.io/mikado364578/runa-h3-runpod:cuda132-test-v3`
 
 Leave container start command blank. HTTP ports 8188, 8080, 8888; TCP 22.
 Use a fresh workspace for initial validation; existing volumes may retain old ComfyUI or nodes.
 Do not delete an existing volume without saving outputs and models.
-Allow at least 150 GB for the all-model profile, preferably 200 GB or more; actual usage must be checked. The previous H3 workflows were tested on large-VRAM GPUs; A first music-video generation succeeded on RTX PRO 6000 Blackwell after manually updating H3-Optimizations to 0.4.0 on the CUDA 13.2 test pod. Fresh v2 image deployment and other workflows remain to be validated.
+Allow at least 150 GB for the all-model profile, preferably 200 GB or more; actual usage must be checked. The previous H3 workflows were tested on large-VRAM GPUs; A first music-video generation succeeded on RTX PRO 6000 Blackwell after manually updating H3-Optimizations to 0.4.0 on the CUDA 13.2 test pod. V3 image deployment, new extension imports and Video Builder rendering remain to be validated. The previous v2 image tag is retained.
 
 ## Security
 
@@ -36,13 +37,14 @@ Set `RUNA_MODEL_PROFILE` in RunPod environment variables:
 
 | Profile | Files | Purpose |
 | --- | ---: | --- |
-| all (default) | 13 | All existing workflows, including PRISM |
+| all (default) | 14 | All existing workflows, including PRISM and the Builder upscaler |
 | music | 10 | Both music-video workflows |
 | ref2v | 5 | Official reference-to-video |
 | prism | 4 | PRISM workflow |
+| builder | 6 | H3 Ref2VA, FP16 video VAE, audio VAE, NVFP4 encoder, 4-step Turbo LoRA and latent upscaler |
 | none | 0 | Skip automatic downloads; install manually |
 
-The 13 existing files are retained because they are referenced by the four workflows. Profiles avoid downloading unrelated weights. The downloader uses three parallel workers, up to three attempts per file, Hugging Face's local cache and a dynamic progress summary. A selected download failure stops startup. A successful download checks the expected file exists and is nonempty; it is not an independent checksum audit.
+The 13 existing files are retained and the BF16 latent upscaler is added (pinned revision) because they are referenced by the four workflows. Profiles avoid downloading unrelated weights. The downloader uses three parallel workers, up to three attempts per file, Hugging Face's local cache and a dynamic progress summary. A selected download failure stops startup. A successful download checks the expected file exists and is nonempty; it is not an independent checksum audit.
 Optional user LoRAs, reference images and audio are not included. Supply HF_TOKEN via RunPod Secrets if needed.
 
 ## Bundled workflows (unchanged)
@@ -56,3 +58,5 @@ Optional user LoRAs, reference images and audio are not included. Supply HF_TOKE
 
 GitHub Actions checks shell/Python syntax and builds/publishes the image; this is not GPU validation.
 Before production use: verify the official authentication proxy, Civicomfy imports and download paths, all custom-node imports, model profiles, and a short H3/PRISM generation. The exact local RunPod patches from any previous pod are not included unless separately reviewed and ported. No independent GPU or full security audit has been performed.
+
+The V3 image does not include local Builder project data, reference images, music, SmoothMix or other user LoRAs, or the experimental 10Eros checkpoint. Save/export projects separately. Existing workspace files may shadow the baked nodes.

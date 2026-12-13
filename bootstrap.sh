@@ -28,7 +28,7 @@ if [[ ! -d "$COMFY_DIR" ]]; then
 else
   echo "[RUNA H3] Existing workspace detected; baked node versions may not replace existing files."
 fi
-mkdir -p "$COMFY_DIR/models"/{diffusion_models,text_encoders,vae,loras,clip_projections}
+mkdir -p "$COMFY_DIR/models"/{diffusion_models,text_encoders,vae,loras,clip_projections,latent_upscale_models}
 if [[ "${RUNA_MODEL_PROFILE:-all}" != "none" ]]; then
   command -v hf >/dev/null || { echo "[RUNA H3] hf CLI missing." >&2; exit 1; }
 fi

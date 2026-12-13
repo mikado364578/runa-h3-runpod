@@ -22,7 +22,10 @@ JOBS = [
     ("Official H3 video VAE INT8", "Kijai/MiniMax-H3-experimental", "minimax_h3_video_vae_int8_convrot.safetensors", ROOT / "vae"),
     ("Official ComfyUI Qwen3-VL 32B NVFP4", "Comfy-Org/MiniMax-H3", "text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors", ROOT),
     ("Official ComfyUI Ref2V Turbo 4-step", "Comfy-Org/MiniMax-H3", "loras/minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors", ROOT),
+    ("H3 latent upscaler BF16", "LBH-123-AI/Minimax_h3_latent_Upscaler", "minimax_h3_latent_upscaler_3d_bf16.safetensors", ROOT / "latent_upscale_models"),
 ]
+# Pin the revision of the upscaler used on the test pod.
+REVISIONS = {"LBH-123-AI/Minimax_h3_latent_Upscaler": "27236837051793bc7cccf628e5936c6110361dab"}
 # Profiles refer to the unchanged four bundled workflows.
 # Keep the existing all-model default; use none for a fast empty start.
 PROFILES = {
@@ -31,6 +34,7 @@ PROFILES = {
     "music": (1, 2, 3, 4, 5, 6, 7, 8, 9, 10),
     "ref2v": (2, 4, 10, 11, 12),
     "prism": (0, 3, 4, 11),
+    "builder": (2, 3, 4, 11, 12, 13),
 }
 MAX_WORKERS = 3
 ATTEMPTS = 3
@@ -40,9 +44,10 @@ def download(job):
     name, repo, filename, directory = job
     directory.mkdir(parents=True, exist_ok=True)
     expected = directory / filename
+    revision_args = ["--revision", REVISIONS[repo]] if repo in REVISIONS else []
     for attempt in range(1, ATTEMPTS + 1):
         process = subprocess.run(
-            ["hf", "download", repo, filename, "--local-dir", str(directory)],
+            ["hf", "download", repo, filename, "--local-dir", str(directory), *revision_args],
             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
             errors="replace", check=False,
         )
@@ -58,7 +63,7 @@ def download(job):
 def main():
     profile = os.environ.get("RUNA_MODEL_PROFILE", "all").strip().lower()
     if profile not in PROFILES:
-        print("[RUNA H3] ERROR: invalid RUNA_MODEL_PROFILE; choose all, none, music, ref2v or prism.", flush=True)
+        print("[RUNA H3] ERROR: invalid RUNA_MODEL_PROFILE; choose all, none, music, ref2v, prism or builder.", flush=True)
         return 2
     jobs = [JOBS[i] for i in PROFILES[profile]]
     print(f"[RUNA H3] Model profile: {profile}", flush=True)
