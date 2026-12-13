@@ -23,6 +23,15 @@ JOBS = [
     ("Official ComfyUI Qwen3-VL 32B NVFP4", "Comfy-Org/MiniMax-H3", "text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors", ROOT),
     ("Official ComfyUI Ref2V Turbo 4-step", "Comfy-Org/MiniMax-H3", "loras/minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors", ROOT),
 ]
+# Profiles refer to the unchanged four bundled workflows.
+# Keep the existing all-model default; use none for a fast empty start.
+PROFILES = {
+    "all": tuple(range(len(JOBS))),
+    "none": (),
+    "music": (1, 2, 3, 4, 5, 6, 7, 8, 9, 10),
+    "ref2v": (2, 4, 10, 11, 12),
+    "prism": (0, 3, 4, 11),
+}
 MAX_WORKERS = 3
 ATTEMPTS = 3
 
@@ -47,12 +56,21 @@ def download(job):
 
 
 def main():
-    print(f"[RUNA H3] Downloading {len(JOBS)} models, {MAX_WORKERS} parallel workers; retry on network errors.", flush=True)
+    profile = os.environ.get("RUNA_MODEL_PROFILE", "all").strip().lower()
+    if profile not in PROFILES:
+        print("[RUNA H3] ERROR: invalid RUNA_MODEL_PROFILE; choose all, none, music, ref2v or prism.", flush=True)
+        return 2
+    jobs = [JOBS[i] for i in PROFILES[profile]]
+    print(f"[RUNA H3] Model profile: {profile}", flush=True)
+    if not jobs:
+        print("[RUNA H3] Automatic model downloads disabled.", flush=True)
+        return 0
+    print(f"[RUNA H3] Downloading {len(jobs)} models, {MAX_WORKERS} parallel workers; retry on network errors.", flush=True)
     started = time.monotonic()
     completed = 0
     failures = []
     with concurrent.futures.ThreadPoolExecutor(max_workers=MAX_WORKERS) as pool:
-        futures = {pool.submit(download, job): job[0] for job in JOBS}
+        futures = {pool.submit(download, job): job[0] for job in jobs}
         pending = set(futures)
         while pending:
             done, pending = concurrent.futures.wait(pending, timeout=15, return_when=concurrent.futures.FIRST_COMPLETED)
@@ -60,16 +78,16 @@ def main():
                 try:
                     name, size = future.result()
                     completed += 1
-                    print(f"[RUNA H3] OK {name} ({size / 1e9:.2f} GB) — {completed}/{len(JOBS)}", flush=True)
+                    print(f"[RUNA H3] OK {name} ({size / 1e9:.2f} GB) — {completed}/{len(jobs)}", flush=True)
                 except Exception as exc:
                     failures.append(str(exc))
                     print(f"[RUNA H3] ERROR: {exc}", flush=True)
             if pending:
-                print(f"[RUNA H3] Download status: {completed}/{len(JOBS)} completed, {len(pending)} remaining, elapsed {int(time.monotonic()-started)}s.", flush=True)
+                print(f"[RUNA H3] Download status: {completed}/{len(jobs)} completed, {len(pending)} remaining, elapsed {int(time.monotonic()-started)}s.", flush=True)
     if failures:
         print("[RUNA H3] ERROR: downloads incomplete; ComfyUI will NOT be marked ready.", flush=True)
         return 1
-    print(f"[RUNA H3] All {len(JOBS)} models verified in {int(time.monotonic()-started)}s.", flush=True)
+    print(f"[RUNA H3] All {len(jobs)} models verified in {int(time.monotonic()-started)}s.", flush=True)
     return 0
 
 

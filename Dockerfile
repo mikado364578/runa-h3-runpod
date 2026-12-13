@@ -1,10 +1,8 @@
-# RUNA H3 — experimental CUDA 13.0 build. Keep stable CUDA 12.8 on main.
-# Pinned upstream CUDA 13.0 image; experimental, not the stable main image.
-# Revalidate custom nodes and startup compatibility with newer RunPod image.
-FROM runpod/comfyui:2.2.1-rc.237-comfyuiv0.44.0-cuda13.0
+# RUNA H3 — isolated CUDA 13.2 experimental build.
+FROM runpod/comfyui:4.1.0-comfyuiv0.46.0-cuda13.2
 
 # Fail the build immediately if the selected base is not running PyTorch CUDA 13.
-RUN python3 -c "import torch; print('Build PyTorch:', torch.__version__, 'CUDA:', torch.version.cuda); assert torch.version.cuda is not None and torch.version.cuda.startswith('13.'), 'Expected PyTorch CUDA 13.x'"
+RUN python3 -c "import torch; print('Build PyTorch:', torch.__version__, 'CUDA:', torch.version.cuda); assert torch.version.cuda is not None and torch.version.cuda.startswith('13.2'), 'Expected PyTorch CUDA 13.2'"
 
 USER root
 
@@ -22,9 +20,9 @@ RUN set -eux; \
     clone_pin ComfyUI-VideoHelperSuite https://github.com/Kosinkadink/ComfyUI-VideoHelperSuite.git 4d907bee61e92c2e65af3bd6383a4e4d356126d1; \
     if [ ! -d "$base/rgthree-comfy" ]; then clone_pin rgthree-comfy https://github.com/rgthree/rgthree-comfy.git 6b76ee6f2c5a007710b5a16f97c94330d6ecc871; fi; \
     if [ -d "$base/Civicomfy" ]; then rm -rf "$base/Civicomfy"; fi; \
-    clone_pin Civicomfy https://github.com/MoonGoblinDev/Civicomfy.git f7ea66c361451aa45e3378cc7746fe9dc091bd83; \
+    clone_pin Civicomfy https://github.com/MoonGoblinDev/Civicomfy.git 3888cff0a14727c15c31fe545a68e378a1a5b11c; \
     git clone -q https://github.com/nicolab28/ComfyUI-ClipProj.git "$base/comfyui-clipproj"; \
-    python3 -m pip install --no-cache-dir cryptography opencv-python imageio-ffmpeg
+    python3 -m pip install --no-cache-dir cryptography opencv-python imageio-ffmpeg -r "$base/Civicomfy/requirements.txt"
 
 # Install all four CUDA 13 workflows for side-by-side testing.
 # Existing workflows from the base image are removed from the baked installation.
@@ -40,4 +38,4 @@ RUN chmod 755 /opt/runa-h3/bootstrap.sh
 
 # Override the base image ENTRYPOINT so model downloads run BEFORE /start.sh.
 # bootstrap.sh invokes /start.sh once downloads complete.
-ENTRYPOINT ["/opt/runa-h3/bootstrap.sh"]
+ENTRYPOINT ["/usr/bin/tini", "-s", "-g", "--", "/opt/runa-h3/bootstrap.sh"]

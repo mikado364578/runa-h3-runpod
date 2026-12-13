@@ -1,9 +1,10 @@
-name: Build RUNA H3 CUDA 13 experimental image
+name: Build RUNA H3 CUDA 13.2 experimental image
 
 on:
   push:
-    branches: [test-cuda13]
+    branches: [test-cuda132]
     paths:
+      - README.md
       - Dockerfile
       - bootstrap.sh
       - model_downloads.py
@@ -20,10 +21,15 @@ permissions:
 
 jobs:
   build:
+    if: github.ref == 'refs/heads/test-cuda132'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Validate startup scripts
+        run: |
+          bash -n bootstrap.sh
+          python3 -m py_compile model_downloads.py
       - name: Enable Docker Buildx
         uses: docker/setup-buildx-action@v3
       - name: Login to GitHub Container Registry
@@ -38,4 +44,4 @@ jobs:
           context: .
           push: true
           platforms: linux/amd64
-          tags: ghcr.io/mikado364578/runa-h3-runpod:cuda13-test-v2
+          tags: ghcr.io/mikado364578/runa-h3-runpod:cuda132-test-v1
