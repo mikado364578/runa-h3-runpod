@@ -13,16 +13,18 @@ It retains the four existing H3 workflows without changing their JSON.
 - No Qwen Image 2.1 workflow or models added.
 - V3 adds VRGDG Video Builder (`a5eeaff`), VRGDG Custom Node Pack (`b00d2f6`), MMH3 Ultimate Upscale (`c10e114`) and MiniMax H3 Audio T8 (`523e1af`). Full commits are pinned in Dockerfile. The 30 added Python packages are pinned to the test pod versions; existing packages are constrained during installation. Optional VoxCPM is not installed.
 
+- V4 defaults to classic ComfyUI caching to retain previously generated H3 clips when extending a sequence. Explicit cache options in `/workspace/runpod-slim/comfyui_args.txt` are preserved. Classic caching can increase RAM/VRAM usage; monitor memory during long sequences.
+
 ## RunPod deployment
 
 After a successful GitHub Actions build, use:
 
-`ghcr.io/mikado364578/runa-h3-runpod:cuda132-test-v3`
+`ghcr.io/mikado364578/runa-h3-runpod:cuda132-test-v4`
 
 Leave container start command blank. HTTP ports 8188, 8080, 8888; TCP 22.
 Use a fresh workspace for initial validation; existing volumes may retain old ComfyUI or nodes.
 Do not delete an existing volume without saving outputs and models.
-Allow at least 150 GB for the all-model profile, preferably 200 GB or more; actual usage must be checked. The previous H3 workflows were tested on large-VRAM GPUs; A first music-video generation succeeded on RTX PRO 6000 Blackwell after manually updating H3-Optimizations to 0.4.0 on the CUDA 13.2 test pod. V3 image deployment, new extension imports and Video Builder rendering remain to be validated. The previous v2 image tag is retained.
+Allow at least 150 GB for the all-model profile, preferably 200 GB or more; actual usage must be checked. The previous H3 workflows were tested on large-VRAM GPUs; A first music-video generation succeeded on RTX PRO 6000 Blackwell after manually updating H3-Optimizations to 0.4.0 on the CUDA 13.2 test pod. V3 image deployment, new extension imports and Video Builder rendering remain to be validated. The previous v2 and v3 image tags are retained. The classic cache option was manually validated when adding clip 4 after clips 1–3; the new image and longer sequences still require validation.
 
 ## Security
 
