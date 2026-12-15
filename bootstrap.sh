@@ -33,5 +33,16 @@ if [[ "${RUNA_MODEL_PROFILE:-all}" != "none" ]]; then
   command -v hf >/dev/null || { echo "[RUNA H3] hf CLI missing." >&2; exit 1; }
 fi
 python3 /opt/runa-h3/model_downloads.py
+# Default to classic caching for sequential H3 clips. Preserve explicit user choices.
+ARGS_FILE=/workspace/runpod-slim/comfyui_args.txt
+if [[ ! -f "$ARGS_FILE" ]]; then
+  printf '%s\n' '# Add your custom ComfyUI arguments here (one per line)' > "$ARGS_FILE"
+fi
+if ! grep -Eq '^[[:space:]]*--(cache-classic|cache-ram|cache-lru|cache-none|high-ram)([[:space:]=]|$)' "$ARGS_FILE"; then
+  printf '\n%s\n' '--cache-classic' >> "$ARGS_FILE"
+  echo "[RUNA H3] Enabled classic ComfyUI cache."
+else
+  echo "[RUNA H3] Preserving existing ComfyUI cache configuration."
+fi
 echo "[RUNA H3] Selected model downloads complete; handing startup to official RunPod services."
 exec /start.sh
