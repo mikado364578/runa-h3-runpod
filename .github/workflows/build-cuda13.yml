@@ -31,7 +31,7 @@ jobs:
         run: |
           bash -n bootstrap.sh
           python3 -m py_compile model_downloads.py
-          python3 -c "import model_downloads as m; assert len(m.JOBS) == 16 and len(m.PROFILES[\x27singularity\x27]) == 6; assert all(0 <= i < len(m.JOBS) for p in m.PROFILES.values() for i in p)"
+          python3 -c "import model_downloads as m; assert len(m.JOBS) == 16 and len(m.PROFILES['singularity']) == 6; assert all(0 <= i < len(m.JOBS) for p in m.PROFILES.values() for i in p)"
       - name: Enable Docker Buildx
         uses: docker/setup-buildx-action@v3
       - name: Login to GitHub Container Registry
