@@ -23,11 +23,17 @@ JOBS = [
     ("Official ComfyUI Qwen3-VL 32B NVFP4", "Comfy-Org/MiniMax-H3", "text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors", ROOT),
     ("Official ComfyUI Ref2V Turbo 4-step", "Comfy-Org/MiniMax-H3", "loras/minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors", ROOT),
     ("H3 latent upscaler BF16", "LBH-123-AI/Minimax_h3_latent_Upscaler", "minimax_h3_latent_upscaler_3d_bf16.safetensors", ROOT / "latent_upscale_models"),
+    ("Singularity V3 REF2VA INT8", "DataifyResearch/Minimax-h3_Singularity_V3", "Minimax-h3_Singularity_ref2va_v3_int8.safetensors", ROOT / "diffusion_models"),
+    ("Ref2V Turbo 8-step V1.1 BF16", "lightx2v/Minimax-h3-Turbo", "minimax_h3_ref2v_turbo_8step_v1.1_768p_comfyui_bf16.safetensors", ROOT / "loras"),
 ]
 # Pin the revision of the upscaler used on the test pod.
 REVISIONS = {"LBH-123-AI/Minimax_h3_latent_Upscaler": "27236837051793bc7cccf628e5936c6110361dab"}
-# Profiles refer to the unchanged four bundled workflows.
-# Keep the existing all-model default; use none for a fast empty start.
+# Pin the new Turbo file without changing the existing FL2V Turbo revision.
+FILE_REVISIONS = {
+    ("lightx2v/Minimax-h3-Turbo", "minimax_h3_ref2v_turbo_8step_v1.1_768p_comfyui_bf16.safetensors"): "1a4a150fc6707329409eb52e5d75a0e987ac1928",
+}
+# Default to the six files needed by the two-pass Singularity workflow.
+# Legacy profiles remain selectable; all now includes the two added files.
 PROFILES = {
     "all": tuple(range(len(JOBS))),
     "none": (),
@@ -35,6 +41,7 @@ PROFILES = {
     "ref2v": (2, 4, 10, 11, 12),
     "prism": (0, 3, 4, 11),
     "builder": (2, 3, 4, 11, 12, 13),
+    "singularity": (14, 3, 4, 9, 15, 13),
 }
 MAX_WORKERS = 3
 ATTEMPTS = 3
@@ -44,7 +51,8 @@ def download(job):
     name, repo, filename, directory = job
     directory.mkdir(parents=True, exist_ok=True)
     expected = directory / filename
-    revision_args = ["--revision", REVISIONS[repo]] if repo in REVISIONS else []
+    revision = FILE_REVISIONS.get((repo, filename), REVISIONS.get(repo))
+    revision_args = ["--revision", revision] if revision else []
     for attempt in range(1, ATTEMPTS + 1):
         process = subprocess.run(
             ["hf", "download", repo, filename, "--local-dir", str(directory), *revision_args],
@@ -61,9 +69,9 @@ def download(job):
 
 
 def main():
-    profile = os.environ.get("RUNA_MODEL_PROFILE", "all").strip().lower()
+    profile = os.environ.get("RUNA_MODEL_PROFILE", "singularity").strip().lower()
     if profile not in PROFILES:
-        print("[RUNA H3] ERROR: invalid RUNA_MODEL_PROFILE; choose all, none, music, ref2v, prism or builder.", flush=True)
+        print("[RUNA H3] ERROR: invalid RUNA_MODEL_PROFILE; choose singularity, all, none, music, ref2v, prism or builder.", flush=True)
         return 2
     jobs = [JOBS[i] for i in PROFILES[profile]]
     print(f"[RUNA H3] Model profile: {profile}", flush=True)
