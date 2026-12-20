@@ -1,4 +1,4 @@
-# RUNA H3 — isolated CUDA 13.2 experimental build.
+# RUNA H3 — isolated CUDA 13.2 Singularity V5 build.
 FROM runpod/comfyui:4.1.0-comfyuiv0.46.0-cuda13.2
 
 # Fail the build immediately if the selected base is not running PyTorch CUDA 13.
@@ -33,6 +33,7 @@ RUN set -eux; \
     clone_pin VRGDG_CustomNodePack https://github.com/vrgamegirl19/VRGDG_CustomNodePack.git b00d2f64268a9aba6ec39d1fc4efce302df3b3c8; \
     clone_pin Comfyui-MMH3-UltimateUpscale https://github.com/bbaudio-2025/Comfyui-MMH3-UltimateUpscale.git c10e114aedd74cde458adcca43ed53dd47f7bd69; \
     clone_pin comfyui-minimax-h3-audio-T8 https://github.com/T8mars/comfyui-minimax-h3-audio-T8.git 523e1af41530d83bc5e38825d43b8d48430669d3; \
+    clone_pin ComfyUI-SelfRefiningSamplerPlus https://github.com/Alex240z/ComfyUI-SelfRefiningSamplerPlus.git 2f46bb99854bcf89b320a6e225c10e4d0b6bccda; \
     python3 -m pip list --format=freeze > /tmp/runa-vrgdg-base-constraints.txt; \
     CMAKE_BUILD_PARALLEL_LEVEL=2 python3 -m pip install --no-cache-dir --extra-index-url https://download.pytorch.org/whl/cu132 -c /tmp/runa-vrgdg-base-constraints.txt -r /opt/runa-h3/requirements-vrgdg-cu132.txt; \
     python3 -m pip check; \
