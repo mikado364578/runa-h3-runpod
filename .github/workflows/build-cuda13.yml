@@ -1,8 +1,8 @@
-name: Build RUNA H3 CUDA 13.2 Singularity V5 image
+name: Build RUNA H3 CUDA 13.2 DaSiWa V1 image
 
 on:
   push:
-    branches: [singularity-upscale-v5]
+    branches: [dasiwa-v1]
     paths:
       - README.md
       - Dockerfile
@@ -22,7 +22,7 @@ permissions:
 
 jobs:
   build:
-    if: github.ref == 'refs/heads/singularity-upscale-v5'
+    if: github.ref == 'refs/heads/dasiwa-v1'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -31,7 +31,7 @@ jobs:
         run: |
           bash -n bootstrap.sh
           python3 -m py_compile model_downloads.py
-          python3 -c "import model_downloads as m; assert len(m.JOBS) == 16 and len(m.PROFILES['singularity']) == 6; assert all(0 <= i < len(m.JOBS) for p in m.PROFILES.values() for i in p)"
+          python3 -c "import model_downloads as m; assert len(m.JOBS) == 18 and len(m.PROFILES['dasiwa']) == 7 and len(m.PROFILES['singularity']) == 6; assert all(0 <= i < len(m.JOBS) for p in m.PROFILES.values() for i in p)"
       - name: Enable Docker Buildx
         uses: docker/setup-buildx-action@v3
       - name: Login to GitHub Container Registry
@@ -46,4 +46,4 @@ jobs:
           context: .
           push: true
           platforms: linux/amd64
-          tags: ghcr.io/mikado364578/runa-h3-runpod:cuda132-singularity-v5
+          tags: ghcr.io/mikado364578/runa-h3-runpod:cuda132-dasiwa-v1
