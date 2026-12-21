@@ -25,6 +25,8 @@ JOBS = [
     ("H3 latent upscaler BF16", "LBH-123-AI/Minimax_h3_latent_Upscaler", "minimax_h3_latent_upscaler_3d_bf16.safetensors", ROOT / "latent_upscale_models"),
     ("Singularity V3 REF2VA INT8", "DataifyResearch/Minimax-h3_Singularity_V3", "Minimax-h3_Singularity_ref2va_v3_int8.safetensors", ROOT / "diffusion_models"),
     ("Ref2V Turbo 8-step V1.1 BF16", "lightx2v/Minimax-h3-Turbo", "minimax_h3_ref2v_turbo_8step_v1.1_768p_comfyui_bf16.safetensors", ROOT / "loras"),
+    ("Singularity V3 x 10ErosMax RAW REF2VA INT8", "OliviaRossi/Minimax-H3-SingularityV3-x-10ErosMax-Ref2VA", "Minimax-h3_SingularityV3_x_10ErosMaxRaw_ref2va_pruned_int8_convrot.safetensors", ROOT / "diffusion_models"),
+    ("TAEH3 preview", "Kijai/MiniMax-H3-TAE", "vae_approx/taeh3.safetensors", ROOT),
 ]
 # Pin the revision of the upscaler used on the test pod.
 REVISIONS = {"LBH-123-AI/Minimax_h3_latent_Upscaler": "27236837051793bc7cccf628e5936c6110361dab"}
@@ -32,8 +34,8 @@ REVISIONS = {"LBH-123-AI/Minimax_h3_latent_Upscaler": "27236837051793bc7cccf628e
 FILE_REVISIONS = {
     ("lightx2v/Minimax-h3-Turbo", "minimax_h3_ref2v_turbo_8step_v1.1_768p_comfyui_bf16.safetensors"): "1a4a150fc6707329409eb52e5d75a0e987ac1928",
 }
-# Default to the six files needed by the two-pass Singularity workflow.
-# Legacy profiles remain selectable; all now includes the two added files.
+# Default to the seven files needed by DaSiWa.
+# Legacy profiles remain selectable; all includes every listed file.
 PROFILES = {
     "all": tuple(range(len(JOBS))),
     "none": (),
@@ -42,6 +44,7 @@ PROFILES = {
     "prism": (0, 3, 4, 11),
     "builder": (2, 3, 4, 11, 12, 13),
     "singularity": (14, 3, 4, 9, 15, 13),
+    "dasiwa": (16, 14, 3, 4, 9, 15, 17),
 }
 MAX_WORKERS = 3
 ATTEMPTS = 3
@@ -69,9 +72,9 @@ def download(job):
 
 
 def main():
-    profile = os.environ.get("RUNA_MODEL_PROFILE", "singularity").strip().lower()
+    profile = os.environ.get("RUNA_MODEL_PROFILE", "dasiwa").strip().lower()
     if profile not in PROFILES:
-        print("[RUNA H3] ERROR: invalid RUNA_MODEL_PROFILE; choose singularity, all, none, music, ref2v, prism or builder.", flush=True)
+        print("[RUNA H3] ERROR: invalid RUNA_MODEL_PROFILE; choose dasiwa, singularity, all, none, music, ref2v, prism or builder.", flush=True)
         return 2
     jobs = [JOBS[i] for i in PROFILES[profile]]
     print(f"[RUNA H3] Model profile: {profile}", flush=True)
