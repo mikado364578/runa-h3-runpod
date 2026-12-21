@@ -40,6 +40,19 @@ RUN set -eux; \
     python3 -c "import torch; assert torch.__version__ == '2.13.0+cu132' and torch.version.cuda == '13.2'"; \
     rm /tmp/runa-vrgdg-base-constraints.txt
 
+# DaSiWa and GGUF: exact node revisions and package versions verified on the test Pod.
+RUN set -eux; \
+    base=/opt/comfyui-baked/custom_nodes; \
+    git clone -q https://github.com/darksidewalker/ComfyUI-DaSiWa-Nodes.git "$base/ComfyUI-DaSiWa-Nodes"; \
+    git -C "$base/ComfyUI-DaSiWa-Nodes" checkout -q --detach 1e2a4a472b1593c0fa9be37ea80da498cff15ac4; \
+    git clone -q https://github.com/city96/ComfyUI-GGUF.git "$base/ComfyUI-GGUF"; \
+    git -C "$base/ComfyUI-GGUF" checkout -q --detach 6ea2651e7df66d7585f6ffee804b20e92fb38b8a; \
+    python3 -m pip list --format=freeze > /tmp/runa-dasiwa-base-constraints.txt; \
+    python3 -m pip install --no-cache-dir -c /tmp/runa-dasiwa-base-constraints.txt -r "$base/ComfyUI-DaSiWa-Nodes/requirements.txt" -r "$base/ComfyUI-GGUF/requirements.txt" gguf==0.19.0 nvidia-vfx==0.2.1.0 protobuf==7.37.1; \
+    python3 -m pip check; \
+    python3 -c "import torch; assert torch.__version__ == '2.13.0+cu132' and torch.version.cuda == '13.2'"; \
+    rm /tmp/runa-dasiwa-base-constraints.txt
+
 # Install all four CUDA 13 workflows for side-by-side testing.
 # Existing workflows from the base image are removed from the baked installation.
 RUN mkdir -p /opt/comfyui-baked/user/default/workflows \
