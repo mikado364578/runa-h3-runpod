@@ -1,3 +1,27 @@
+# RUNA H3 — CUDA 13.2 DaSiWa V1
+
+Independent derivative of `singularity-upscale-v5`. The original V5 branch and image remain untouched.
+
+Image: `ghcr.io/mikado364578/runa-h3-runpod:cuda132-dasiwa-v1` (after successful build).
+
+The default model profile is `dasiwa`: seven files, selected to match the tested REF2VA workflow:
+- Singularity V3 × 10ErosMax RAW INT8 ConvRot in diffusion_models
+- Singularity V3 REF2VA INT8 in diffusion_models (alternative)
+- LightX2V REF2VA Turbo 8-step V1.1 in loras
+- Qwen3VL 32B INT8 ConvRot in text_encoders
+- FP16 video VAE and FP32 audio VAE in vae
+- Kijai TAEH3 preview in vae_approx
+
+The downloaded weights are subject to their own licenses, including the MiniMax H3 territorial restrictions. Confirm eligibility before deploying; set RUNA_MODEL_PROFILE=none to skip automatic downloads. No model weights are embedded in the Docker image. Other profiles are inherited from V5.
+
+DaSiWa Nodes is pinned to 1e2a4a472b1593c0fa9be37ea80da498cff15ac4, GGUF to 6ea2651e7df66d7585f6ffee804b20e92fb38b8a. New Python dependencies are pinned to gguf 0.19.0, nvidia-vfx 0.2.1.0 and protobuf 7.37.1, with existing packages constrained. PyTorch 2.13.0+cu132 is checked at build time.
+
+Import the private saved RUNA_H3_DaSiWa_SingularityV3_RAW_V1.json manually. The JSON, reference images, music and prompts are not published in this public repository. Starting experimental settings: REF2VA, Euler/Beta57, 8 steps, video/audio shifts 12/3, Turbo strength 1.0; optional upscale stages off. The hybrid checkpoint is RAW; do not assume acceleration is baked in.
+
+RunPod: leave start command blank, HTTP ports 8188, 8080, 8888, TCP 22; start with 200 GB container disk for the DaSiWa profile and confirm free space. Retain the V5 security configuration and secrets. A Docker build is not GPU validation; test on a fresh Pod before production.
+
+## Inherited V5 reference
+
 # RUNA H3 — CUDA 13.2 Singularity V5 template
 
 This branch is isolated from main (CUDA 12.8) and test-cuda13 (CUDA 13.0).
