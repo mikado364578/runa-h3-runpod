@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Download the pinned RUNA H3 and official music-video models concurrently."""
 import concurrent.futures
+import hashlib
 import os
 from pathlib import Path
 import subprocess
@@ -27,14 +28,19 @@ JOBS = [
     ("Ref2V Turbo 8-step V1.1 BF16", "lightx2v/Minimax-h3-Turbo", "minimax_h3_ref2v_turbo_8step_v1.1_768p_comfyui_bf16.safetensors", ROOT / "loras"),
     ("Singularity V3 x 10ErosMax RAW REF2VA INT8", "OliviaRossi/Minimax-H3-SingularityV3-x-10ErosMax-Ref2VA", "Minimax-h3_SingularityV3_x_10ErosMaxRaw_ref2va_pruned_int8_convrot.safetensors", ROOT / "diffusion_models"),
     ("TAEH3 preview", "Kijai/MiniMax-H3-TAE", "vae_approx/taeh3.safetensors", ROOT),
+    ("RealESRGAN x2plus", "Rennart/realesrgan-x2", "RealESRGAN_x2plus.pth", ROOT / "upscale_models"),
 ]
+SHA256 = {
+    "RealESRGAN_x2plus.pth": "49fafd45f8fd7aa8d31ab2a22d14d91b536c34494a5cfe31eb5d89c2fa266abb",
+    "minimax_h3_latent_upscaler_3d_bf16.safetensors": "4f57821f5837f32f7142b67d815606dbd7550f194e5c769f7d6c3f83b146a5e6",
+}
 # Pin the revision of the upscaler used on the test pod.
 REVISIONS = {"LBH-123-AI/Minimax_h3_latent_Upscaler": "27236837051793bc7cccf628e5936c6110361dab"}
 # Pin the new Turbo file without changing the existing FL2V Turbo revision.
 FILE_REVISIONS = {
     ("lightx2v/Minimax-h3-Turbo", "minimax_h3_ref2v_turbo_8step_v1.1_768p_comfyui_bf16.safetensors"): "1a4a150fc6707329409eb52e5d75a0e987ac1928",
 }
-# Default to the seven files needed by DaSiWa.
+# Default to the nine files needed by DaSiWa.
 # Legacy profiles remain selectable; all includes every listed file.
 PROFILES = {
     "all": tuple(range(len(JOBS))),
@@ -44,7 +50,7 @@ PROFILES = {
     "prism": (0, 3, 4, 11),
     "builder": (2, 3, 4, 11, 12, 13),
     "singularity": (14, 3, 4, 9, 15, 13),
-    "dasiwa": (16, 14, 3, 4, 9, 15, 17),
+    "dasiwa": (16, 14, 3, 4, 9, 15, 17, 13, 18),
 }
 MAX_WORKERS = 3
 ATTEMPTS = 3
@@ -63,7 +69,13 @@ def download(job):
             errors="replace", check=False,
         )
         if process.returncode == 0 and expected.is_file() and expected.stat().st_size > 0:
-            return name, expected.stat().st_size
+            if filename not in SHA256:
+                return name, expected.stat().st_size
+            with expected.open("rb") as stream:
+                if hashlib.file_digest(stream, "sha256").hexdigest() == SHA256[filename]:
+                    return name, expected.stat().st_size
+            print(f"[RUNA H3] SHA256 mismatch for {name}", flush=True)
+            revision_args = ["--force-download", *revision_args] if "--force-download" not in revision_args else revision_args
         print(f"[RUNA H3] WARNING {name}: attempt {attempt}/{ATTEMPTS} failed (exit={process.returncode})", flush=True)
         # Avoid printing download tool output: URLs or credentials may be included.
         if attempt < ATTEMPTS:

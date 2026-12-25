@@ -4,7 +4,7 @@ Independent derivative of `singularity-upscale-v5`. The original V5 branch and i
 
 Image: `ghcr.io/mikado364578/runa-h3-runpod:cuda132-dasiwa-v1` (after successful build).
 
-The default model profile is `dasiwa`: seven files, selected to match the tested REF2VA workflow:
+The default model profile is `dasiwa`: nine files, selected to match the tested REF2VA workflow:
 - Singularity V3 × 10ErosMax RAW INT8 ConvRot in diffusion_models
 - Singularity V3 REF2VA INT8 in diffusion_models (alternative)
 - LightX2V REF2VA Turbo 8-step V1.1 in loras
@@ -16,7 +16,11 @@ The downloaded weights are subject to their own licenses, including the MiniMax 
 
 DaSiWa Nodes is pinned to 1e2a4a472b1593c0fa9be37ea80da498cff15ac4, GGUF to 6ea2651e7df66d7585f6ffee804b20e92fb38b8a. New Python dependencies are pinned to gguf 0.19.0, nvidia-vfx 0.2.1.0 and protobuf 7.37.1, with existing packages constrained. PyTorch 2.13.0+cu132 is checked at build time.
 
-Import the private saved RUNA_H3_DaSiWa_SingularityV3_RAW_V1.json manually. The JSON, reference images, music and prompts are not published in this public repository. Starting experimental settings: REF2VA, Euler/Beta57, 8 steps, video/audio shifts 12/3, Turbo strength 1.0; optional upscale stages off. The hybrid checkpoint is RAW; do not assume acceleration is baked in.
+The image includes two blank workflows in user/default/workflows alongside the four previous graphs:
+- RUNA_H3_Turbo_8plus4_3D_V1.json (REF2VA, 8 steps, optional 3D second pass bypassed)
+- RUNA_H3_Singularity_V3_TEST_E_Upscale15_Sparse30.json (music video, select your song and images, add prompts for active clips; optional Enhancer disabled)
+
+The dasiwa profile also downloads minimax_h3_latent_upscaler_3d_bf16.safetensors into latent_upscale_models and RealESRGAN_x2plus.pth into upscale_models. Personal LoRAs are not downloaded.
 
 RunPod: leave start command blank, HTTP ports 8188, 8080, 8888, TCP 22; start with 200 GB container disk for the DaSiWa profile and confirm free space. Retain the V5 security configuration and secrets. A Docker build is not GPU validation; test on a fresh Pod before production.
 
@@ -78,7 +82,7 @@ Optional user LoRAs, reference images and audio are not included. Supply HF_TOKE
 
 ## Current two-pass test (private workflow import)
 
-Import your saved Upscale15 JSON manually and upload the three reference images and master WAV. Do not publish personal media, prompts, LoRAs or credentials. Select only clips 1–2: the second-pass branch is wired for these two clips only. First pass: native 20 steps, res_multistep/simple, 1 MP, Self-Refining bypassed; second pass: learned latent ×1.5, Ref2V Turbo 8-step V1.1 at strength 1.0, four steps, res_multistep/simple, denoise 0.30. Neither the V5 image nor this experimental GPU workflow is validated by a successful Docker build alone.
+In the bundled TEST E workflow the second pass is wired for clips 1 and 2 only.
 
 ## Bundled workflows (unchanged)
 

@@ -53,7 +53,7 @@ RUN set -eux; \
     python3 -c "import torch; assert torch.__version__ == '2.13.0+cu132' and torch.version.cuda == '13.2'"; \
     rm /tmp/runa-dasiwa-base-constraints.txt
 
-# Install all four CUDA 13 workflows for side-by-side testing.
+# Install all six CUDA 13 workflows for side-by-side testing.
 # Existing workflows from the base image are removed from the baked installation.
 RUN mkdir -p /opt/comfyui-baked/user/default/workflows \
     && find /opt/comfyui-baked/user/default/workflows -maxdepth 1 -type f -name '*.json' -delete
@@ -61,6 +61,8 @@ COPY RUNA_H3_Cuda13.json /opt/comfyui-baked/user/default/workflows/RUNA_H3_Cuda1
 COPY ["NEW - Music Video.json", "/opt/comfyui-baked/user/default/workflows/NEW - Music Video.json"]
 COPY H3_ComfyUI_Official_Ref2V.json /opt/comfyui-baked/user/default/workflows/H3_ComfyUI_Official_Ref2V.json
 COPY RUNA_PRISM_Beta57_Shift12-3.json /opt/comfyui-baked/user/default/workflows/RUNA_PRISM_Beta57_Shift12-3.json
+
+COPY RUNA_H3_Turbo_8plus4_3D_V1.json RUNA_H3_Singularity_V3_TEST_E_Upscale15_Sparse30.json /opt/comfyui-baked/user/default/workflows/
 
 COPY bootstrap.sh model_downloads.py /opt/runa-h3/
 RUN chmod 755 /opt/runa-h3/bootstrap.sh
