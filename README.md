@@ -82,7 +82,7 @@ Optional user LoRAs, reference images and audio are not included. Supply HF_TOKE
 
 ## Current two-pass test (private workflow import)
 
-In the bundled TEST E workflow the second pass is wired for clips 1 and 2 only.
+The TEST E workflow keeps its historical filename. All 20 clips have a second pass at scale 1.3, with separate low- and high-resolution context chains. Only clip 1 is active by default. Check PASS 2 group activation when changing the clip count.
 
 ## Bundled workflows (unchanged)
 
