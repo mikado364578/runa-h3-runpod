@@ -1,0 +1,30 @@
+name: Build RUNA H3 Studio V1
+on:
+  push:
+    branches: [studio-v1]
+    paths: ['Dockerfile', 'studio/**', 'bootstrap.sh', 'model_downloads.py', '.github/workflows/studio.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  packages: write
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/studio-v1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Free runner space
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64
+          push: true
+          tags: ghcr.io/mikado364578/runa-h3-runpod:cuda132-studio-v1

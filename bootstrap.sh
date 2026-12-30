@@ -4,7 +4,7 @@ trap 'echo "[RUNA H3] ERROR at line $LINENO: startup incomplete." >&2' ERR
 
 COMFY_DIR=/workspace/runpod-slim/ComfyUI
 BAKED_DIR=/opt/comfyui-baked
-echo "[RUNA H3] CUDA 13.2 — DaSiWa V1 startup"
+echo "[RUNA H3] CUDA 13.2 — RUNA H3 Studio V1 startup"
 python3 -c "import torch; print('PyTorch:', torch.__version__, 'CUDA:', torch.version.cuda); assert torch.version.cuda is not None and torch.version.cuda.startswith('13.2')"
 
 # Keep the official RunPod authentication proxy; do not enable wildcard CORS.
@@ -32,7 +32,9 @@ mkdir -p "$COMFY_DIR/models"/{diffusion_models,text_encoders,vae,loras,clip_proj
 if [[ "${RUNA_MODEL_PROFILE:-dasiwa}" != "none" ]]; then
   command -v hf >/dev/null || { echo "[RUNA H3] hf CLI missing." >&2; exit 1; }
 fi
+python3 /opt/runa-h3/studio/install.py "$COMFY_DIR"
 python3 /opt/runa-h3/model_downloads.py
+python3 /opt/runa-h3/studio/loras.py
 # Default to classic caching for sequential H3 clips. Preserve explicit user choices.
 ARGS_FILE=/workspace/runpod-slim/comfyui_args.txt
 if [[ ! -f "$ARGS_FILE" ]]; then

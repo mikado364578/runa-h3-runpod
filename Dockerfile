@@ -1,4 +1,4 @@
-# RUNA H3 — isolated CUDA 13.2 Singularity V5 build.
+# RUNA H3 — isolated CUDA 13.2 Studio V1 build.
 FROM runpod/comfyui:4.1.0-comfyuiv0.46.0-cuda13.2
 
 # Fail the build immediately if the selected base is not running PyTorch CUDA 13.
@@ -64,9 +64,12 @@ COPY RUNA_PRISM_Beta57_Shift12-3.json /opt/comfyui-baked/user/default/workflows/
 
 COPY RUNA_H3_Turbo_8plus4_3D_V1.json RUNA_H3_Singularity_V3_TEST_E_Upscale15_Sparse30.json /opt/comfyui-baked/user/default/workflows/
 
+COPY studio/ /opt/runa-h3/studio/
+RUN python3 -m compileall -q /opt/runa-h3/studio && python3 -c "import hashlib; assert hasattr(hashlib, 'file_digest')" && test -d /opt/comfyui-baked/custom_nodes/ComfyUI-KJNodes
 COPY bootstrap.sh model_downloads.py /opt/runa-h3/
 RUN chmod 755 /opt/runa-h3/bootstrap.sh
 
 # Override the base image ENTRYPOINT so model downloads run BEFORE /start.sh.
 # bootstrap.sh invokes /start.sh once downloads complete.
 ENTRYPOINT ["/usr/bin/tini", "-s", "-g", "--", "/opt/runa-h3/bootstrap.sh"]
+
