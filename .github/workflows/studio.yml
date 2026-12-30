@@ -9,6 +9,7 @@ permissions:
   packages: write
 jobs:
   publish:
+    concurrency: runa-studio-v1-build
     if: github.ref == 'refs/heads/studio-v1'
     runs-on: ubuntu-latest
     timeout-minutes: 120
