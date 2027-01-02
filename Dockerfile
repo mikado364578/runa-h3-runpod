@@ -53,6 +53,17 @@ RUN set -eux; \
     python3 -c "import torch; assert torch.__version__ == '2.13.0+cu132' and torch.version.cuda == '13.2'"; \
     rm /tmp/runa-dasiwa-base-constraints.txt
 
+# SeedVR2 2.5.24. Keep the existing CUDA and H3 dependency stack.
+RUN set -eux; \
+    node=/opt/comfyui-baked/custom_nodes/ComfyUI-SeedVR2_VideoUpscaler; \
+    git clone -q https://github.com/numz/ComfyUI-SeedVR2_VideoUpscaler.git "$node"; \
+    git -C "$node" checkout -q --detach f7362118d67db1045f4374428a0f5c814c7d0b7a; \
+    python3 -m pip list --format=freeze > /tmp/seedvr2-constraints.txt; \
+    python3 -m pip install --no-cache-dir -c /tmp/seedvr2-constraints.txt -r "$node/requirements.txt"; \
+    python3 -m pip check; \
+    python3 -c "import torch, rotary_embedding_torch, omegaconf, gguf; assert torch.version.cuda == '13.2'"; \
+    rm /tmp/seedvr2-constraints.txt
+
 # Install all six CUDA 13 workflows for side-by-side testing.
 # Existing workflows from the base image are removed from the baked installation.
 RUN mkdir -p /opt/comfyui-baked/user/default/workflows \

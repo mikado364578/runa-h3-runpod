@@ -3,7 +3,21 @@ from pathlib import Path
 import sys
 import shutil
 
-def install(root):
+def install(root, baked=Path('/opt/comfyui-baked')):
+    # Existing volumes skip the base image copy. Include non-Python assets too.
+    name = 'ComfyUI-SeedVR2_VideoUpscaler'
+    nodes = root / 'custom_nodes'
+    nodes.mkdir(parents=True, exist_ok=True)
+    if not any(p.name.casefold() == name.casefold() for p in nodes.iterdir()):
+        import tempfile
+        with tempfile.TemporaryDirectory(dir=nodes) as tmp:
+            stage = Path(tmp) / name
+            shutil.copytree(baked / 'custom_nodes' / name, stage)
+            stage.rename(nodes / name)
+        print('[Studio] Installed', name, flush=True)
+    else:
+        print('[Studio] Existing SeedVR2 installation preserved', flush=True)
+
     for folder, dest in [('nodes','custom_nodes'),('workflows','user/default/workflows')]:
         src=Path(__file__).parent / folder
         for f in sorted(src.rglob('*')):
